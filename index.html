@@ -1,10 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Monitor Kualitas Udara - SDN 65 Pekanbaru</title>
+
+<!-- Konfigurasi PWA & Ikon Aplikasi -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#0ea5e9">
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
@@ -1348,6 +1353,15 @@ client.on('message', (topic,message) => {
 
   }
 });
+
+// =====================================================
+// REGISTRASI SERVICE WORKER (PWA)
+// =====================================================
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .then(() => console.log('Service Worker terdaftar!'))
+    .catch((err) => console.log('Gagal daftar SW:', err));
+}
 
 </script>
 </body>
