@@ -508,7 +508,7 @@ h1, h2, h3, h4 {
       </span>
 
       <button id="btn-install-app"
-      class="hidden px-4 py-2 text-xs font-bold rounded-full transition cursor-pointer shadow-md"
+      class="px-4 py-2 text-xs font-bold rounded-full transition cursor-pointer shadow-md"
       style="background:var(--teal);color:white;border:1px solid rgba(255,255,255,.35)">
         Download Aplikasi
       </button>
@@ -1372,27 +1372,65 @@ if ('serviceWorker' in navigator) {
 // =====================================================
 // TOMBOL DOWNLOAD / INSTALL APLIKASI (PWA)
 // =====================================================
-let deferredPrompt;
+let deferredPrompt = null;
 const installBtn = document.getElementById('btn-install-app');
+
+// Cek apakah sedang dibuka dari aplikasi (standalone) atau sudah pernah di-install
+function isAppInstalled() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true ||
+    localStorage.getItem('pwa_installed') === 'true'
+  );
+}
+
+// Ubah tampilan tombol jika sudah di-download
+function setInstalledState() {
+  installBtn.innerText = 'Aplikasi sudah di download';
+  installBtn.disabled = true;
+  installBtn.style.background = 'rgba(255,255,255,.15)';
+  installBtn.style.color = '#dce9f4';
+  installBtn.style.border = '1px solid rgba(255,255,255,.3)';
+  installBtn.style.cursor = 'default';
+}
+
+// Cek saat halaman pertama kali dibuka
+if (isAppInstalled()) {
+  setInstalledState();
+}
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  installBtn.classList.remove('hidden');
+  // Jika prompt muncul, berarti aplikasi belum terpasang di perangkat
+  localStorage.removeItem('pwa_installed');
 });
 
 installBtn.addEventListener('click', async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  const { outcome } = await deferredPrompt.userChoice;
-  if (outcome === 'accepted') {
-    installBtn.classList.add('hidden');
+  if (isAppInstalled()) return;
+
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      localStorage.setItem('pwa_installed', 'true');
+      setInstalledState();
+    }
+    deferredPrompt = null;
+  } else {
+    alert(
+      'Cara install aplikasi:\n\n' +
+      '• HP Android (Chrome): ketuk titik tiga (⋮) → "Install aplikasi" atau "Tambahkan ke layar utama".\n' +
+      '• iPhone/iPad (Safari): ketuk ikon Share → "Add to Home Screen".\n' +
+      '• Laptop (Chrome/Edge): klik ikon install di kanan address bar.\n\n' +
+      '(Jika tombol install tidak ada, berarti aplikasi sudah terpasang di perangkat ini.)'
+    );
   }
-  deferredPrompt = null;
 });
 
 window.addEventListener('appinstalled', () => {
-  installBtn.classList.add('hidden');
+  localStorage.setItem('pwa_installed', 'true');
+  setInstalledState();
   deferredPrompt = null;
 });
 
