@@ -500,12 +500,18 @@ h1, h2, h3, h4 {
       <span id="live-date">Memuat tanggal...</span>
     </div>
 
-    <div class="mt-2 md:mt-0">
+    <div class="mt-2 md:mt-0 flex flex-col sm:flex-row items-center gap-2">
       <span id="status-badge"
       class="px-4 py-2 text-xs font-bold rounded-full"
       style="background:rgba(255,255,255,.15);color:white;border:1px solid rgba(255,255,255,.3)">
         Menghubungkan ke Sensor...
       </span>
+
+      <button id="btn-install-app"
+      class="hidden px-4 py-2 text-xs font-bold rounded-full transition cursor-pointer shadow-md"
+      style="background:var(--teal);color:white;border:1px solid rgba(255,255,255,.35)">
+        Download Aplikasi
+      </button>
     </div>
   </div>
 
@@ -1362,6 +1368,33 @@ if ('serviceWorker' in navigator) {
     .then(() => console.log('Service Worker terdaftar!'))
     .catch((err) => console.log('Gagal daftar SW:', err));
 }
+
+// =====================================================
+// TOMBOL DOWNLOAD / INSTALL APLIKASI (PWA)
+// =====================================================
+let deferredPrompt;
+const installBtn = document.getElementById('btn-install-app');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.classList.remove('hidden');
+});
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') {
+    installBtn.classList.add('hidden');
+  }
+  deferredPrompt = null;
+});
+
+window.addEventListener('appinstalled', () => {
+  installBtn.classList.add('hidden');
+  deferredPrompt = null;
+});
 
 </script>
 </body>
