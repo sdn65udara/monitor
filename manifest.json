@@ -1,0 +1,17 @@
+{
+  "name": "Monitor Udara SDN 65",
+  "short_name": "Udara SDN 65",
+  "description": "Dashboard Monitoring Kualitas Udara SDN 65",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0ea5e9",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
