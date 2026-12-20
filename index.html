@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
-<meta name="theme-color" content="#0ea5e9">
+<meta name="theme-color" content="#173b63">
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
@@ -61,27 +61,6 @@ h1, h2, h3, h4 {
   color: var(--navy);
 }
 
-.text-slate-300,
-.text-slate-400 {
-  color: #58718b !important;
-}
-
-.header-panel .text-slate-300 {
-  color: #dce9f4 !important;
-}
-
-.header-panel .text-slate-400 {
-  color: #dce9f4 !important;
-}
-
-.card-value {
-  color: var(--teal);
-}
-
-.accent-icon {
-  color: var(--teal);
-}
-
 .section-title {
   color: var(--navy);
   font-weight: 800;
@@ -108,6 +87,48 @@ h1, h2, h3, h4 {
 
 .metric-card p {
   color: var(--navy) !important;
+}
+
+/* Tombol Info Indikator */
+.info-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--navy);
+  background: var(--teal-light);
+  border: 1px solid #a8ded9;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: .18s ease;
+  line-height: 1.2;
+}
+
+.info-btn:hover {
+  background: var(--teal);
+  color: var(--white);
+  border-color: var(--teal);
+}
+
+.info-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 900;
+  font-style: italic;
+}
+
+.info-btn:hover .info-btn-icon {
+  background: var(--white);
+  color: var(--teal);
 }
 
 .chart-card {
@@ -159,15 +180,29 @@ h1, h2, h3, h4 {
   background: var(--teal-light);
 }
 
+/* Bar dropdown pilih tanggal 7 hari terakhir */
+.day-picker-bar {
+  display: none;
+  background: #f1f7fa;
+  border: 1px dashed var(--teal);
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+.day-picker-bar.show {
+  display: flex;
+}
+
 #day-selector {
   background: var(--white);
   border: 1px solid var(--border);
   color: var(--navy);
   border-radius: 10px;
-  padding: 9px;
+  padding: 8px 12px;
   font-size: 12px;
   font-weight: 700;
   outline: none;
+  cursor: pointer;
 }
 
 #day-selector:focus {
@@ -257,29 +292,56 @@ h1, h2, h3, h4 {
   color: white !important;
 }
 
-/* Warna status dinamis tetap menggunakan palet utama */
-#overall-status-card [class*="emerald"],
-#overall-status-card [class*="amber"],
-#overall-status-card [class*="rose"] {
-  color: var(--navy) !important;
+/* Modal Penjelasan Indikator */
+#info-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(16, 46, 78, 0.55);
+  backdrop-filter: blur(3px);
 }
 
-#overall-status-card [class*="bg-emerald"],
-#overall-status-card [class*="bg-amber"],
-#overall-status-card [class*="bg-rose"] {
-  background: var(--teal-light) !important;
+#info-modal.hidden {
+  display: none;
 }
 
-#overall-status-card [class*="border-emerald"],
-#overall-status-card [class*="border-amber"],
-#overall-status-card [class*="border-rose"] {
-  border-color: #a8ded9 !important;
+.modal-card {
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: 0 20px 45px rgba(16, 46, 78, 0.28);
+  animation: modalPop .2s ease-out;
 }
 
-/* Status sensor */
-#badge-mq,
-#badge-pm {
-  color: var(--navy) !important;
+@keyframes modalPop {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.range-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #f8fbfd;
+}
+
+.range-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  margin-top: 4px;
+  flex-shrink: 0;
 }
 
 /* Loading screen */
@@ -448,17 +510,59 @@ h1, h2, h3, h4 {
   </div>
 </div>
 
+<!-- MODAL PENJELASAN INDIKATOR -->
+<div id="info-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+  <div class="modal-card">
+    <div class="flex items-start justify-between gap-3 p-5 border-b" style="border-color:var(--border);background:linear-gradient(120deg,var(--navy-dark),var(--navy));color:white;border-radius:21px 21px 0 0;">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-widest opacity-80" id="info-modal-unit">Satuan</div>
+        <h3 id="info-modal-title" class="text-lg font-black text-white mt-0.5">Judul Indikator</h3>
+      </div>
+      <button type="button" onclick="closeInfoModal()" aria-label="Tutup penjelasan"
+        class="w-8 h-8 rounded-full flex items-center justify-center font-black text-lg cursor-pointer transition"
+        style="background:rgba(255,255,255,.15);color:white;border:1px solid rgba(255,255,255,.25);">
+        &times;
+      </button>
+    </div>
+
+    <div class="p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border" style="background:var(--teal-light);border-color:#a8ded9;">
+        <span class="text-xs font-bold" style="color:var(--navy);">Nilai Pembacaan Saat Ini</span>
+        <span id="info-modal-current" class="text-sm font-black" style="color:var(--navy);">Menunggu data...</span>
+      </div>
+
+      <p id="info-modal-desc" class="text-sm leading-relaxed" style="color:#334e68;"></p>
+
+      <div>
+        <h4 class="text-xs font-extrabold uppercase tracking-wider mb-2.5" style="color:var(--navy);">Tingkatan &amp; Rentang Nilai</h4>
+        <div id="info-modal-ranges" class="space-y-2"></div>
+      </div>
+
+      <div class="p-3.5 rounded-xl border" style="background:#f1f7fa;border-color:var(--border);">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider mb-1" style="color:var(--teal);">Saran Untuk Sekolah</div>
+        <p id="info-modal-tip" class="text-xs leading-relaxed" style="color:var(--navy);"></p>
+      </div>
+
+      <p id="info-modal-note" class="text-[11px] leading-relaxed" style="color:#58718b;"></p>
+
+      <button type="button" onclick="closeInfoModal()"
+        class="w-full py-2.5 rounded-xl text-sm font-extrabold cursor-pointer transition"
+        style="background:var(--navy);color:white;border:none;">
+        Mengerti &amp; Tutup
+      </button>
+    </div>
+  </div>
+</div>
+
 <div class="max-w-7xl mx-auto space-y-6">
 
   <!-- WARNING WIFI -->
-  <div id="wifi-warning-banner" class="hidden p-4 rounded-2xl shadow-xl flex items-center justify-between animate-pulse-slow">
-
+  <div id="wifi-warning-banner" class="hidden p-4 rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-3 animate-pulse-slow">
     <div class="flex items-center space-x-3">
-      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg class="w-8 h-8 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
         d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
       </svg>
-
       <div>
         <h4 class="font-bold text-lg">PERINGATAN: KONEKSI ALAT TERPUTUS!</h4>
         <p class="text-xs">
@@ -467,15 +571,13 @@ h1, h2, h3, h4 {
         </p>
       </div>
     </div>
-
-    <span class="text-xs px-3 py-1 rounded-full font-semibold">
+    <span class="text-xs px-3 py-1 rounded-full font-semibold" style="background:rgba(255,255,255,.15);">
       Wi-Fi Disconnected
     </span>
   </div>
 
   <!-- HEADER -->
   <div class="header-panel flex flex-col md:flex-row justify-between items-center p-6 rounded-3xl shadow-xl gap-4">
-
     <div class="flex items-center space-x-4">
       <div class="p-3 rounded-2xl" style="background:rgba(255,255,255,.12)">
         <svg class="w-12 h-12" style="color:white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -489,7 +591,7 @@ h1, h2, h3, h4 {
           MONITOR KUALITAS UDARA
         </h1>
         <p class="text-sm font-medium">
-          SDN 65 PEKANBARU · Sistem Monitoring Kualitas Udara & Debu Lingkungan Sekolah
+          SDN 65 PEKANBARU &middot; Sistem Monitoring Kualitas Udara &amp; Debu Lingkungan Sekolah
         </p>
       </div>
     </div>
@@ -515,9 +617,8 @@ h1, h2, h3, h4 {
     </div>
   </div>
 
-  <!-- STATUS KESEHATAN UDARA -->
+  <!-- STATUS KESEHATAN UDARA + TOMBOL INFO AQI -->
   <div id="overall-status-card" class="p-6 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6 transition-all duration-500">
-
     <div class="flex items-center space-x-5">
       <div id="status-icon-bg"
       class="p-4 text-4xl flex items-center justify-center min-w-[70px] min-h-[70px]">
@@ -528,25 +629,26 @@ h1, h2, h3, h4 {
         <p class="text-xs uppercase font-bold tracking-wider">
           Status Kesehatan Udara Sekolah
         </p>
-
         <h3 id="overall-status-text" class="text-2xl font-black">
           MEMUAT DATA...
         </h3>
-
         <p id="overall-status-desc" class="text-xs mt-1">
           Menunggu respon data dari sensor sekolah SDN 65 Pekanbaru.
         </p>
       </div>
     </div>
 
-    <div class="flex items-center space-x-4 px-6 py-3 rounded-2xl border"
+    <div class="flex flex-wrap items-center justify-center gap-4 px-5 py-3 rounded-2xl border"
     style="background:white;border-color:var(--border)">
-
       <div class="text-right">
-        <p class="text-[10px] uppercase font-bold tracking-widest">
-          Indeks AQI US-EPA
-        </p>
-
+        <div class="flex items-center justify-end gap-2">
+          <p class="text-[10px] uppercase font-bold tracking-widest">
+            Indeks AQI US-EPA
+          </p>
+          <button type="button" class="info-btn" onclick="openInfoModal('aqi')" title="Lihat penjelasan AQI">
+            <span class="info-btn-icon">i</span> Info
+          </button>
+        </div>
         <h2 id="overall-aqi-num" class="text-4xl font-black">--</h2>
       </div>
 
@@ -554,31 +656,46 @@ h1, h2, h3, h4 {
     </div>
   </div>
 
-  <!-- PARAMETER SENSOR -->
+  <!-- PARAMETER SENSOR + TOMBOL INFO MASING-MASING -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
     <div class="metric-card">
-      <div class="flex justify-between items-center">
+      <div class="flex justify-between items-center gap-2">
         <p class="text-xs font-bold uppercase tracking-wider">Suhu Udara</p>
-        <span class="text-2xl">🌡️</span>
+        <div class="flex items-center gap-2">
+          <button type="button" class="info-btn" onclick="openInfoModal('temp')" title="Lihat penjelasan Suhu">
+            <span class="info-btn-icon">i</span> Info
+          </button>
+          <span class="text-2xl">🌡️</span>
+        </div>
       </div>
       <h2 class="text-4xl font-black mt-2" id="val-temp">-- °C</h2>
       <p class="text-xs mt-2">Sensor DHT22 Presisi</p>
     </div>
 
     <div class="metric-card">
-      <div class="flex justify-between items-center">
+      <div class="flex justify-between items-center gap-2">
         <p class="text-xs font-bold uppercase tracking-wider">Kelembapan</p>
-        <span class="text-2xl">💧</span>
+        <div class="flex items-center gap-2">
+          <button type="button" class="info-btn" onclick="openInfoModal('hum')" title="Lihat penjelasan Kelembapan">
+            <span class="info-btn-icon">i</span> Info
+          </button>
+          <span class="text-2xl">💧</span>
+        </div>
       </div>
       <h2 class="text-4xl font-black mt-2" id="val-hum">-- %</h2>
       <p class="text-xs mt-2">Kelembapan Relatif Udara</p>
     </div>
 
     <div class="metric-card">
-      <div class="flex justify-between items-center">
+      <div class="flex justify-between items-center gap-2">
         <p class="text-xs font-bold uppercase tracking-wider">Gas (MQ-135)</p>
-        <span class="text-2xl">🌫️</span>
+        <div class="flex items-center gap-2">
+          <button type="button" class="info-btn" onclick="openInfoModal('mq')" title="Lihat penjelasan Gas MQ-135">
+            <span class="info-btn-icon">i</span> Info
+          </button>
+          <span class="text-2xl">🌫️</span>
+        </div>
       </div>
       <h2 class="text-4xl font-black mt-2" id="val-mq">-- ADC</h2>
       <div class="mt-2">
@@ -587,9 +704,14 @@ h1, h2, h3, h4 {
     </div>
 
     <div class="metric-card">
-      <div class="flex justify-between items-center">
+      <div class="flex justify-between items-center gap-2">
         <p class="text-xs font-bold uppercase tracking-wider">Debu (PM2.5)</p>
-        <span class="text-2xl">😷</span>
+        <div class="flex items-center gap-2">
+          <button type="button" class="info-btn" onclick="openInfoModal('pm')" title="Lihat penjelasan PM2.5">
+            <span class="info-btn-icon">i</span> Info
+          </button>
+          <span class="text-2xl">😷</span>
+        </div>
       </div>
       <h2 class="text-4xl font-black mt-2" id="val-pm">-- µg/m³</h2>
       <div class="mt-2">
@@ -598,46 +720,44 @@ h1, h2, h3, h4 {
     </div>
   </div>
 
-  <!-- FILTER GRAFIK -->
-  <div class="panel flex flex-col md:flex-row justify-between items-start md:items-center p-5 gap-4">
+  <!-- FILTER GRAFIK: 3 OPSI SIMPEL -->
+  <div class="panel p-5 space-y-3">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <h3 class="text-lg font-bold section-title">
+          Grafik Monitoring Kualitas Udara
+        </h3>
+        <p class="text-xs" style="color:#58718b" id="chart-sub-title">
+          Menampilkan data real-time langsung dari sensor (maks. 20 pembacaan terakhir).
+        </p>
+      </div>
 
-    <div>
-      <h3 class="text-lg font-bold section-title">
-        Grafik Monitoring Kualitas Udara
-      </h3>
-      <p class="text-xs" style="color:#58718b" id="chart-sub-title">
-        Menampilkan Mode Live Real-time
-      </p>
+      <div class="filter-panel flex flex-wrap items-center gap-2">
+        <button id="btn-live" type="button" onclick="switchMode('live')" class="filter-button active">
+          Real-Time
+        </button>
+
+        <button id="btn-daily7" type="button" onclick="switchMode('daily7')" class="filter-button">
+          7 Hari (Per Hari)
+        </button>
+
+        <button id="btn-hourly" type="button" onclick="switchMode('hourlyDay')" class="filter-button">
+          Pilih Hari (Per Jam)
+        </button>
+      </div>
     </div>
 
-    <div class="filter-panel flex flex-wrap items-center gap-2">
-
-      <button id="btn-live" onclick="switchMode('live')"
-      class="filter-button active">
-        Live (Real-time)
-      </button>
-
-      <button id="btn-history" onclick="switchMode('history')"
-      class="filter-button">
-        7 Hari Terakhir
-      </button>
-
-      <select id="day-selector" onchange="filterByDay(this.value)">
-        <option value="" disabled selected>-- Filter Per-Jam Hari --</option>
-        <option value="1">Senin</option>
-        <option value="2">Selasa</option>
-        <option value="3">Rabu</option>
-        <option value="4">Kamis</option>
-        <option value="5">Jumat</option>
-        <option value="6">Sabtu</option>
-        <option value="0">Minggu</option>
-      </select>
+    <!-- Pilihan Tanggal 7 Hari Terakhir (Muncul saat mode Pilih Hari aktif) -->
+    <div id="day-picker-wrap" class="day-picker-bar flex-wrap items-center gap-3">
+      <label for="day-selector" class="text-xs font-extrabold" style="color:var(--navy);">
+        Pilih Tanggal (7 Hari Terakhir):
+      </label>
+      <select id="day-selector" onchange="renderHourlyDay(this.value)"></select>
     </div>
   </div>
 
   <!-- GRAFIK 1-5 -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
     <div class="chart-card lg:col-span-2">
       <h4>Grafik Indeks Kualitas Udara (AQI US-EPA)</h4>
       <div id="chart-aqi" class="w-full"></div>
@@ -662,31 +782,26 @@ h1, h2, h3, h4 {
       <h4>Grafik Debu PM2.5 (µg/m³)</h4>
       <div id="chart-pm" class="w-full"></div>
     </div>
-
   </div>
 </div>
 
 <script>
-
 // =====================================================
-// JAM DAN TANGGAL REAL-TIME
+// JAM DAN TANGGAL REAL-TIME (WIB)
 // =====================================================
-
 function updateLiveClock() {
   const now = new Date();
-
   document.getElementById('live-clock').textContent =
-    now.toLocaleTimeString('id-ID', {hour12:false});
-
+    now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false });
   document.getElementById('live-date').textContent =
     now.toLocaleDateString('id-ID', {
-      weekday:'long',
-      day:'2-digit',
-      month:'long',
-      year:'numeric'
+      timeZone: 'Asia/Jakarta',
+      weekday: 'long',
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
     });
 }
-
 updateLiveClock();
 setInterval(updateLiveClock, 1000);
 
@@ -700,7 +815,6 @@ window.addEventListener('load', () => {
 // =====================================================
 // KONFIGURASI KONEKSI ASLI
 // =====================================================
-
 const brokerHost = 'wss://941be002ec5e47869861c1c75a6fcdc0.s1.eu.hivemq.cloud:8884/mqtt';
 const topicName = 'air/quality/data';
 const username = 'monitor';
@@ -709,11 +823,13 @@ const password = 'monitor123';
 const thingspeakChannelID = '3570036';
 const thingspeakReadAPIKey = '1YLE5Z0NMS1HV3ZS';
 
+// Ambil rata-rata per jam selama 7 hari penuh dalam zona waktu WIB (Asia/Jakarta)
 const thingspeakApiUrl =
-`https://api.thingspeak.com/channels/${thingspeakChannelID}/feeds.json?api_key=${thingspeakReadAPIKey}&results=800`;
+  `https://api.thingspeak.com/channels/${thingspeakChannelID}/feeds.json?api_key=${thingspeakReadAPIKey}&days=7&average=60&timezone=Asia%2FJakarta`;
 
-let currentViewMode = 'live';
-let cachedFeeds = [];
+let currentViewMode = 'live'; // 'live' | 'daily7' | 'hourlyDay'
+let tsHourlyCache = [];
+let tsLastFetched = 0;
 
 const liveDataStore = {
   timestamps: [],
@@ -724,17 +840,218 @@ const liveDataStore = {
   aqi: []
 };
 
+const latestValues = {
+  aqi: null,
+  temp: null,
+  hum: null,
+  mq135: null,
+  pm25: null
+};
+
+// =====================================================
+// DATA & FUNGSI MODAL PENJELASAN INDIKATOR
+// =====================================================
+const INDICATOR_INFO = {
+  aqi: {
+    title: 'Indeks Kualitas Udara (AQI)',
+    unit: 'Skala 0 – 500 • Standar US-EPA',
+    desc: 'AQI merangkum kondisi kebersihan udara dari konsentrasi debu halus menjadi satu angka sederhana agar guru dan orang tua mudah menilai keamanan aktivitas luar ruangan siswa.',
+    ranges: [
+      { color: '#10b981', range: '0 – 50', label: 'Baik', text: 'Udara bersih dan sangat aman untuk olahraga maupun belajar di luar kelas.' },
+      { color: '#eab308', range: '51 – 100', label: 'Sedang', text: 'Cukup baik; siswa dengan asma atau alergi sebaiknya mengurangi aktivitas berat terlalu lama di luar.' },
+      { color: '#f97316', range: '101 – 150', label: 'Tidak Sehat (Kelompok Sensitif)', text: 'Siswa sensitif/anak kecil sebaiknya membatasi kegiatan luar ruang dan memakai masker bila perlu.' },
+      { color: '#ef4444', range: '151 – 200', label: 'Tidak Sehat', text: 'Semua orang berisiko terdampak. Kurangi kegiatan luar kelas dan wajib pakai masker.' },
+      { color: '#a855f7', range: '201 – 300', label: 'Sangat Tidak Sehat', text: 'Peringatan serius. Hentikan olahraga luar ruangan dan tutup jendela kelas.' },
+      { color: '#7f1d1d', range: '301 – 500+', label: 'Berbahaya', text: 'Kondisi darurat kualitas udara. Seluruh kegiatan luar ruangan harus dihentikan.' }
+    ],
+    tip: 'Jika AQI mulai melewati 100, pindahkan kegiatan olahraga/upacara ke area teduh tertutup dan anjurkan penggunaan masker saat di luar kelas.',
+    note: 'Pada kartu status utama dashboard ini, kategori disederhanakan menjadi 3 level alert: ≤ 50 (Baik), 51–100 (Sedang), dan > 100 (Buruk / Bahaya).',
+    getCurrentText: () => latestValues.aqi !== null ? `${latestValues.aqi} (AQI)` : 'Menunggu data...'
+  },
+  pm: {
+    title: 'Debu Halus (PM2.5)',
+    unit: 'Satuan µg/m³ • Partikel ≤ 2,5 mikron',
+    desc: 'PM2.5 adalah partikel debu halus atau asap yang sangat kecil (jauh lebih tipis dari rambut manusia) sehingga dapat terhirup hingga ke paru-paru.',
+    ranges: [
+      { color: '#10b981', range: '0 – 9,0 µg/m³', label: 'Baik', text: 'Kadar partikel sangat rendah dan aman untuk seluruh siswa.' },
+      { color: '#eab308', range: '9,1 – 35,4 µg/m³', label: 'Sedang', text: 'Masih dapat diterima; risiko sangat kecil bagi siswa yang sangat sensitif.' },
+      { color: '#f97316', range: '35,5 – 55,4 µg/m³', label: 'Waspada / Sensitif', text: 'Udara mulai berdebu atau berasap ringan; siswa penderita asma harus waspada.' },
+      { color: '#ef4444', range: '55,5 – 125,4 µg/m³', label: 'Tidak Sehat', text: 'Partikel cukup pekat; batasi kegiatan fisik di halaman sekolah dan gunakan masker.' },
+      { color: '#a855f7', range: '125,5 – 225,4 µg/m³', label: 'Sangat Tidak Sehat', text: 'Risiko iritasi pernapasan meningkat tajam; hindari paparan udara luar.' },
+      { color: '#7f1d1d', range: '> 225,4 µg/m³', label: 'Berbahaya', text: 'Kualitas udara sangat buruk. Wajib tetap di dalam ruangan tertutup dan memakai masker.' }
+    ],
+    tip: 'Saat kabut asap atau debu jalanan meningkat, pantau angka PM2.5 secara berkala karena ini menjadi indikator utama keamanan udara bagi anak-anak.',
+    note: 'Rentang di atas mengikuti acuan US-EPA 2024 (berlaku Mei 2024). Sementara badge ringkas pada kartu dashboard saat ini memakai batas: < 35 (Baik), 35–74 (Sedang), dan ≥ 75 (Bahaya).',
+    getCurrentText: () => latestValues.pm25 !== null ? `${latestValues.pm25} µg/m³` : 'Menunggu data...'
+  },
+  mq: {
+    title: 'Kadar Gas & Asap (MQ-135)',
+    unit: 'Satuan ADC (0 – 4095) • Sensor MQ-135',
+    desc: 'Sensor MQ-135 mendeteksi perubahan gas polutan di udara seperti asap ringan, uap kimia, bau menyengat, atau peningkatan gas buang. Angka ditampilkan sebagai nilai sinyal digital 12-bit (ADC) dari ESP32-C3 — makin tinggi angkanya, makin pekat gas/asap yang terdeteksi.',
+    ranges: [
+      { color: '#10b981', range: '< 1200 ADC', label: 'Baik', text: 'Udara sekitar normal tanpa peningkatan gas atau asap yang berarti.' },
+      { color: '#eab308', range: '1200 – 2499 ADC', label: 'Sedang / Waspada', text: 'Terdeteksi kenaikan gas, bau, atau asap ringan. Perhatikan sirkulasi udara dan sumber asap di sekitar sekolah.' },
+      { color: '#ef4444', range: '≥ 2500 ADC', label: 'Bahaya', text: 'Konsentrasi gas atau asap relatif tinggi. Segera periksa sumber polusi dan kurangi aktivitas luar ruangan.' }
+    ],
+    tip: 'Jika angka MQ-135 naik tajam meski PM2.5 normal, cek kemungkinan adanya pembakaran sampah, knalpot kendaraan dekat pagar, atau bau bahan kimia di sekitar sensor.',
+    note: 'Nilai ADC bersifat relatif (bukan satuan ppm terkalibrasi laboratorium). Gunakan bersama pembacaan PM2.5 dan AQI untuk keputusan yang lebih akurat.',
+    getCurrentText: () => latestValues.mq135 !== null ? `${latestValues.mq135} ADC` : 'Menunggu data...'
+  },
+  temp: {
+    title: 'Suhu Udara',
+    unit: 'Satuan °C • Sensor DHT22',
+    desc: 'Menunjukkan tingkat panas atau sejuknya udara di sekitar lokasi alat pemantau di lingkungan SDN 65 Pekanbaru.',
+    ranges: [
+      { color: '#0ea5e9', range: '< 20 °C', label: 'Dingin', text: 'Suhu tergolong rendah untuk iklim tropis; ruangan terasa dingin.' },
+      { color: '#06b6d4', range: '20 – 23,9 °C', label: 'Sejuk Nyaman', text: 'Umum terjadi pagi hari setelah hujan atau di ruangan ber-AC.' },
+      { color: '#10b981', range: '24 – 27 °C', label: 'Ideal / Nyaman', text: 'Rentang nyaman standar SNI untuk aktivitas belajar mengajar di dalam ruangan.' },
+      { color: '#eab308', range: '27,1 – 30 °C', label: 'Hangat', text: 'Suhu normal untuk area koridor atau lingkungan semi-terbuka di Pekanbaru.' },
+      { color: '#f97316', range: '30,1 – 34 °C', label: 'Panas', text: 'Udara terasa gerah; siswa mudah berkeringat dan cepat haus.' },
+      { color: '#ef4444', range: '> 34 °C', label: 'Sangat Panas', text: 'Waspada risiko dehidrasi dan kelelahan panas terutama saat aktivitas di bawah terik matahari.' }
+    ],
+    tip: 'Saat suhu melewati 30 °C, ingatkan siswa untuk rutin minum air putih dan hindari aktivitas olahraga berat terlalu lama di lapangan terbuka.',
+    note: 'Acuan kenyamanan termal ruang kerja/belajar tropis merujuk SNI (24–27 °C untuk ruangan utama dan 27–30 °C untuk koridor/transisi).',
+    getCurrentText: () => latestValues.temp !== null ? `${latestValues.temp} °C` : 'Menunggu data...'
+  },
+  hum: {
+    title: 'Kelembapan Relatif Udara',
+    unit: 'Satuan % (RH) • Sensor DHT22',
+    desc: 'Kelembapan menunjukkan jumlah uap air di udara dalam bentuk persentase. Kelembapan terlalu rendah membuat udara kering, sedangkan terlalu tinggi membuat udara terasa pengap.',
+    ranges: [
+      { color: '#f97316', range: '< 40 %', label: 'Terlalu Kering', text: 'Dapat memicu kulit/tenggorokan kering serta membuat debu halus lebih mudah melayang.' },
+      { color: '#10b981', range: '40 – 60 %', label: 'Ideal / Nyaman', text: 'Rentang kelembapan udara paling sehat dan nyaman untuk pernapasan serta ruang kelas.' },
+      { color: '#eab308', range: '61 – 75 %', label: 'Lembap (Wajar Tropis)', text: 'Umum terjadi di kota beriklim tropis seperti Pekanbaru, terutama pagi/sore hari.' },
+      { color: '#0ea5e9', range: '> 75 %', label: 'Sangat Lembap', text: 'Udara terasa pengap, keringat sulit menguap, dan ruangan tertutup berisiko berjamur jika kurang ventilasi.' }
+    ],
+    tip: 'Buka jendela/ventilasi silang saat cuaca cerah bila kelembapan terlalu tinggi agar udara segar terus berganti dan kelas tidak terasa pengap.',
+    note: 'Kelembapan ideal dalam ruangan umumnya berkisar 40%–60% RH (hingga sekitar 50%–70% di area transisi tropis).',
+    getCurrentText: () => latestValues.hum !== null ? `${latestValues.hum} %` : 'Menunggu data...'
+  }
+};
+
+function openInfoModal(key) {
+  const info = INDICATOR_INFO[key];
+  if (!info) return;
+
+  document.getElementById('info-modal-title').textContent = info.title;
+  document.getElementById('info-modal-unit').textContent = info.unit;
+  document.getElementById('info-modal-current').textContent = info.getCurrentText();
+  document.getElementById('info-modal-desc').textContent = info.desc;
+  document.getElementById('info-modal-tip').textContent = info.tip;
+  document.getElementById('info-modal-note').textContent = info.note || '';
+
+  const rangesContainer = document.getElementById('info-modal-ranges');
+  rangesContainer.innerHTML = info.ranges.map(item => `
+    <div class="range-row">
+      <span class="range-dot" style="background:${item.color};"></span>
+      <div class="flex-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span class="text-xs font-black" style="color:var(--navy);">${item.range}</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full" style="background:${item.color}1f;color:${item.color};">
+            ${item.label}
+          </span>
+        </div>
+        <p class="text-xs mt-1 leading-snug" style="color:#486581;">${item.text}</p>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('info-modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeInfoModal() {
+  document.getElementById('info-modal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('info-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'info-modal') closeInfoModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeInfoModal();
+});
+
+// =====================================================
+// HELPER TANGGAL WIB (7 HARI KALENDER TERAKHIR)
+// =====================================================
+function getWIBDateKey(dateObj) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(dateObj);
+}
+
+function getWIBHour(dateObj) {
+  const h = parseInt(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    hour12: false
+  }).format(dateObj), 10);
+  return h % 24;
+}
+
+function getLast7Days() {
+  const days = [];
+  const nowMs = Date.now();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(nowMs - i * 86400000);
+    days.push({
+      key: getWIBDateKey(d),
+      shortLabel: d.toLocaleDateString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short'
+      }),
+      fullLabel: d.toLocaleDateString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        weekday: 'long',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      })
+    });
+  }
+  return days;
+}
+
+function populateDaySelect() {
+  const select = document.getElementById('day-selector');
+  const days = getLast7Days().reverse(); // Hari ini paling atas
+  select.innerHTML = '';
+  days.forEach((day, idx) => {
+    const opt = document.createElement('option');
+    opt.value = day.key;
+    opt.textContent = idx === 0 ? `${day.fullLabel} (Hari Ini)` : day.fullLabel;
+    select.appendChild(opt);
+  });
+}
+populateDaySelect();
+
+function parseValidNumber(val) {
+  if (val === null || val === undefined || val === '') return null;
+  const n = parseFloat(val);
+  return Number.isFinite(n) ? n : null;
+}
+
+function calcAvg(arr, decimals = 1) {
+  if (!arr.length) return null;
+  const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+  return decimals === 0 ? Math.round(avg) : Number(avg.toFixed(decimals));
+}
+
 // =====================================================
 // GRAFIK APEXCHARTS
 // =====================================================
-
 function createChartOption(color, name, yTitle, height = 240) {
-
   return {
     chart: {
       type: 'line',
       height: height,
-
       toolbar: {
         show: true,
         tools: {
@@ -747,91 +1064,64 @@ function createChartOption(color, name, yTitle, height = 240) {
           reset: false
         }
       },
-
-      animations: {
-        enabled: true
-      }
+      animations: { enabled: true }
     },
-
     stroke: {
       curve: 'smooth',
       width: 3
     },
-
     colors: [color],
-
-    series: [{
-      name: name,
-      data: []
-    }],
-
+    series: [{ name: name, data: [] }],
     markers: {
-      size: 3,
+      size: 3.5,
       colors: [color],
       strokeColors: '#ffffff',
       strokeWidth: 2,
-      hover: {size: 6}
+      hover: { size: 6 }
     },
-
     xaxis: {
       categories: [],
       labels: {
-        style: {
-          colors: '#173b63',
-          fontSize: '10px'
-        }
+        hideOverlappingLabels: true,
+        style: { colors: '#173b63', fontSize: '10px' }
       }
     },
-
     yaxis: {
-      title: {
-        text: yTitle,
-        style: {color:'#173b63'}
-      },
-      labels: {
-        style: {colors:'#173b63'}
-      }
+      title: { text: yTitle, style: { color: '#173b63' } },
+      labels: { style: { colors: '#173b63' } }
     },
-
     grid: {
       borderColor: '#dce8ef',
       strokeDashArray: 4
     },
-
-    tooltip: {
-      theme: 'light'
+    noData: {
+      text: 'Belum ada data untuk rentang ini',
+      style: { color: '#58718b', fontSize: '12px' }
     },
-
-    theme: {
-      mode: 'light'
-    }
+    tooltip: { theme: 'light' },
+    theme: { mode: 'light' }
   };
 }
 
-// 5 GRAFIK INDEPENDEN
 const chartAqi = new ApexCharts(
-  document.querySelector("#chart-aqi"),
-  createChartOption('#173b63','AQI Index','AQI',260)
+  document.querySelector('#chart-aqi'),
+  createChartOption('#173b63', 'AQI Index', 'AQI', 260)
 );
-
 const chartTemp = new ApexCharts(
-  document.querySelector("#chart-temp"),
-  createChartOption('#12a6a0','Suhu (°C)','°C')
+  document.querySelector('#chart-temp'),
+  createChartOption('#12a6a0', 'Suhu (°C)', '°C')
 );
-
 const chartHum = new ApexCharts(
-  document.querySelector("#chart-hum"),
-  createChartOption('#12a6a0','Kelembapan (%)','%')
+  document.querySelector('#chart-hum'),
+  createChartOption('#12a6a0', 'Kelembapan (%)', '%')
 );
-
 const chartMq = new ApexCharts(
-  document.querySelector("#chart-mq"),
-  createChartOption('#12a6a0','MQ-135 (ADC)','ADC')
+  document.querySelector('#chart-mq'),
+  createChartOption('#12a6a0', 'MQ-135 (ADC)', 'ADC')
 );
-
 const chartPm = new ApexCharts(
-  document.querySelector("#chart-pm"),
-  createChartOption('#12a6a0','PM2.5 (µg/m³)','µg/m³')
+  document.querySelector('#chart-pm'),
+  createChartOption('#12a6a0', 'PM2.5 (µg/m³)', 'µg/m³')
 );
 
 chartAqi.render();
@@ -840,498 +1130,328 @@ chartHum.render();
 chartMq.render();
 chartPm.render();
 
-// =====================================================
-// PERHITUNGAN AQI
-// =====================================================
+function setAllCharts(categories, dataMap) {
+  const entries = [
+    [chartAqi, 'AQI Index', dataMap.aqi],
+    [chartTemp, 'Suhu (°C)', dataMap.temp],
+    [chartHum, 'Kelembapan (%)', dataMap.hum],
+    [chartMq, 'MQ-135 (ADC)', dataMap.mq135],
+    [chartPm, 'PM2.5 (µg/m³)', dataMap.pm25]
+  ];
+  entries.forEach(([chart, name, data]) => {
+    chart.updateOptions({ xaxis: { categories } }, false, false);
+    chart.updateSeries([{ name, data }], true);
+  });
+}
 
+// =====================================================
+// PERHITUNGAN AQI (SESUAI FIRMWARE ESP32)
+// =====================================================
 function calcAQI(pm25) {
   if (pm25 <= 12.0)
     return Math.round((50 / 12.0) * pm25);
-
   if (pm25 <= 35.4)
-    return Math.round(((100-51)/(35.4-12.1))*(pm25-12.1)+51);
-
+    return Math.round(((100 - 51) / (35.4 - 12.1)) * (pm25 - 12.1) + 51);
   if (pm25 <= 55.4)
-    return Math.round(((150-101)/(55.4-35.5))*(pm25-35.5)+101);
-
+    return Math.round(((150 - 101) / (55.4 - 35.5)) * (pm25 - 35.5) + 101);
   if (pm25 <= 150.4)
-    return Math.round(((200-151)/(150.4-55.5))*(pm25-55.5)+151);
-
+    return Math.round(((200 - 151) / (150.4 - 55.5)) * (pm25 - 55.5) + 151);
   return 201;
 }
 
 // =====================================================
 // STATUS INDIKATOR KUALITAS UDARA
 // =====================================================
-
 function updateQualityIndicators(mq, pm, aqi) {
-
   const badgeMq = document.getElementById('badge-mq');
   const badgePm = document.getElementById('badge-pm');
-
   const overallCard = document.getElementById('overall-status-card');
   const overallText = document.getElementById('overall-status-text');
   const overallDesc = document.getElementById('overall-status-desc');
   const overallIcon = document.getElementById('status-icon-bg');
-
   const overallAqiNum = document.getElementById('overall-aqi-num');
   const overallAqiBadge = document.getElementById('overall-aqi-badge');
 
   overallAqiNum.innerText = aqi;
 
-  // MQ135
   if (mq < 1200) {
-    badgeMq.innerText = "BAIK";
+    badgeMq.innerText = 'BAIK';
   } else if (mq < 2500) {
-    badgeMq.innerText = "SEDANG";
+    badgeMq.innerText = 'SEDANG';
   } else {
-    badgeMq.innerText = "BAHAYA";
+    badgeMq.innerText = 'BAHAYA';
   }
 
-  // PM2.5
   if (pm < 35) {
-    badgePm.innerText = "BAIK";
+    badgePm.innerText = 'BAIK';
   } else if (pm < 75) {
-    badgePm.innerText = "SEDANG";
+    badgePm.innerText = 'SEDANG';
   } else {
-    badgePm.innerText = "BAHAYA";
+    badgePm.innerText = 'BAHAYA';
   }
 
-  // STATUS KESELURUHAN
+  overallCard.style.background = '#e3f6f4';
+
   if (aqi <= 50) {
-
-    overallText.innerText = "UDARA SEHAT & BERSIH";
-
+    overallText.innerText = 'UDARA SEHAT & BERSIH';
     overallDesc.innerText =
-      "Sangat aman untuk aktivitas belajar mengajar dan olahraga luar ruangan di SDN 65 Pekanbaru.";
-
-    overallIcon.innerText = "😊";
-    overallAqiBadge.innerText = "BAIK";
-
-    overallCard.style.background = '#e3f6f4';
-
+      'Sangat aman untuk aktivitas belajar mengajar dan olahraga luar ruangan di SDN 65 Pekanbaru.';
+    overallIcon.innerText = '😊';
+    overallAqiBadge.innerText = 'BAIK';
   } else if (aqi <= 100) {
-
-    overallText.innerText = "KUALITAS UDARA SEDANG";
-
+    overallText.innerText = 'KUALITAS UDARA SEDANG';
     overallDesc.innerText =
-      "Udara cukup baik, siswa sensitif disarankan membatasi aktivitas fisik terlalu lama di luar kelas.";
-
-    overallIcon.innerText = "😐";
-    overallAqiBadge.innerText = "SEDANG";
-
-    overallCard.style.background = '#e3f6f4';
-
+      'Udara cukup baik, siswa sensitif disarankan membatasi aktivitas fisik terlalu lama di luar kelas.';
+    overallIcon.innerText = '😐';
+    overallAqiBadge.innerText = 'SEDANG';
   } else {
-
-    overallText.innerText = "PERINGATAN: UDARA BAHAYA!";
-
+    overallText.innerText = 'PERINGATAN: UDARA BAHAYA!';
     overallDesc.innerText =
-      "Kadar gas/debu tinggi! WAJIB MENGGUNAKAN MASKER 😷 dan kurangi kegiatan di luar kelas!";
-
-    overallIcon.innerText = "😷";
-    overallAqiBadge.innerText = "BURUK";
-
-    overallCard.style.background = '#e3f6f4';
+      'Kadar gas/debu tinggi! WAJIB MENGGUNAKAN MASKER 😷 dan kurangi kegiatan di luar kelas!';
+    overallIcon.innerText = '😷';
+    overallAqiBadge.innerText = 'BURUK';
   }
 }
 
 // =====================================================
-// TOMBOL FILTER
+// AMBIL DATA THINGSPEAK 7 HARI (CACHE 60 DETIK)
 // =====================================================
+async function fetchThingSpeak7Days() {
+  const now = Date.now();
+  if (tsHourlyCache.length > 0 && (now - tsLastFetched) < 60000) {
+    return tsHourlyCache;
+  }
 
-function updateButtonStyles(mode) {
+  const res = await fetch(thingspeakApiUrl);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const json = await res.json();
+  tsHourlyCache = Array.isArray(json.feeds) ? json.feeds : [];
+  tsLastFetched = now;
+  return tsHourlyCache;
+}
 
-  const btnLive = document.getElementById('btn-live');
-  const btnHistory = document.getElementById('btn-history');
-  const daySelector = document.getElementById('day-selector');
+// =====================================================
+// MODE 1: REAL-TIME
+// =====================================================
+function renderLiveCharts() {
+  document.getElementById('chart-sub-title').innerText =
+    'Menampilkan data real-time langsung dari sensor (maks. 20 pembacaan terakhir).';
+  document.getElementById('day-picker-wrap').classList.remove('show');
+  setAllCharts(liveDataStore.timestamps, liveDataStore);
+}
 
-  btnLive.className = "filter-button";
-  btnHistory.className = "filter-button";
+// =====================================================
+// MODE 2: 7 HARI (PER HARI — RATA-RATA HARIAN)
+// =====================================================
+async function renderDaily7() {
+  const subTitle = document.getElementById('chart-sub-title');
+  document.getElementById('day-picker-wrap').classList.remove('show');
+  subTitle.innerText = 'Mengambil rata-rata harian 7 hari terakhir dari ThingSpeak...';
 
-  if (mode === 'live') {
+  try {
+    const feeds = await fetchThingSpeak7Days();
+    if (currentViewMode !== 'daily7') return;
 
-    btnLive.className = "filter-button active";
-    daySelector.value = "";
+    const days = getLast7Days();
+    const buckets = {};
+    days.forEach(d => {
+      buckets[d.key] = { temp: [], hum: [], mq135: [], pm25: [], aqi: [] };
+    });
 
-    document.getElementById('chart-sub-title').innerText =
-      "Menampilkan Mode Live Real-time";
+    feeds.forEach(item => {
+      const key = getWIBDateKey(new Date(item.created_at));
+      if (!buckets[key]) return;
 
-  } else if (mode === 'history') {
+      const t = parseValidNumber(item.field1);
+      const h = parseValidNumber(item.field2);
+      const m = parseValidNumber(item.field3);
+      const p = parseValidNumber(item.field4);
+      const a = parseValidNumber(item.field5);
 
-    btnHistory.className = "filter-button active";
-    daySelector.value = "";
+      if (t !== null) buckets[key].temp.push(t);
+      if (h !== null) buckets[key].hum.push(h);
+      if (m !== null) buckets[key].mq135.push(m);
+      if (p !== null) buckets[key].pm25.push(p);
+      if (a !== null) buckets[key].aqi.push(a);
+      else if (p !== null) buckets[key].aqi.push(calcAQI(p));
+    });
 
-    document.getElementById('chart-sub-title').innerText =
-      "Menampilkan Riwayat 7 Hari Terakhir";
+    setAllCharts(days.map(d => d.shortLabel), {
+      temp: days.map(d => calcAvg(buckets[d.key].temp, 1)),
+      hum: days.map(d => calcAvg(buckets[d.key].hum, 1)),
+      mq135: days.map(d => calcAvg(buckets[d.key].mq135, 0)),
+      pm25: days.map(d => calcAvg(buckets[d.key].pm25, 1)),
+      aqi: days.map(d => calcAvg(buckets[d.key].aqi, 0))
+    });
+
+    subTitle.innerText =
+      `Rata-rata harian selama 7 hari terakhir (${feeds.length} sampel jam dari ThingSpeak).`;
+  } catch (err) {
+    console.error('Gagal menarik data ThingSpeak:', err);
+    if (currentViewMode === 'daily7') {
+      subTitle.innerText =
+        'Gagal memuat data ThingSpeak. Pastikan API Key & koneksi internet aktif.';
+    }
   }
 }
 
 // =====================================================
-// SWITCH MODE
+// MODE 3: PILIH HARI (PER JAM — 7 HARI TERAKHIR)
 // =====================================================
+async function renderHourlyDay(selectedDateKey) {
+  const subTitle = document.getElementById('chart-sub-title');
+  const select = document.getElementById('day-selector');
+  const targetKey = selectedDateKey || select.value;
+  document.getElementById('day-picker-wrap').classList.add('show');
+  subTitle.innerText = `Mengambil rata-rata per jam untuk tanggal ${targetKey}...`;
 
+  try {
+    const feeds = await fetchThingSpeak7Days();
+    if (currentViewMode !== 'hourlyDay') return;
+
+    const hours = Array.from({ length: 24 }, () => ({
+      temp: [], hum: [], mq135: [], pm25: [], aqi: []
+    }));
+
+    let matchedCount = 0;
+    feeds.forEach(item => {
+      const dt = new Date(item.created_at);
+      if (getWIBDateKey(dt) !== targetKey) return;
+
+      matchedCount++;
+      const hIdx = getWIBHour(dt);
+      const t = parseValidNumber(item.field1);
+      const h = parseValidNumber(item.field2);
+      const m = parseValidNumber(item.field3);
+      const p = parseValidNumber(item.field4);
+      const a = parseValidNumber(item.field5);
+
+      if (t !== null) hours[hIdx].temp.push(t);
+      if (h !== null) hours[hIdx].hum.push(h);
+      if (m !== null) hours[hIdx].mq135.push(m);
+      if (p !== null) hours[hIdx].pm25.push(p);
+      if (a !== null) hours[hIdx].aqi.push(a);
+      else if (p !== null) hours[hIdx].aqi.push(calcAQI(p));
+    });
+
+    const labels = hours.map((_, h) => `${String(h).padStart(2, '0')}:00`);
+    setAllCharts(labels, {
+      temp: hours.map(b => calcAvg(b.temp, 1)),
+      hum: hours.map(b => calcAvg(b.hum, 1)),
+      mq135: hours.map(b => calcAvg(b.mq135, 0)),
+      pm25: hours.map(b => calcAvg(b.pm25, 1)),
+      aqi: hours.map(b => calcAvg(b.aqi, 0))
+    });
+
+    const selectedText = select.options[select.selectedIndex]?.textContent || targetKey;
+    subTitle.innerText =
+      `Rata-rata per jam — ${selectedText} (${matchedCount} jam tercatat di ThingSpeak).`;
+  } catch (err) {
+    console.error('Gagal menarik data ThingSpeak:', err);
+    if (currentViewMode === 'hourlyDay') {
+      subTitle.innerText =
+        'Gagal memuat data ThingSpeak. Pastikan API Key & koneksi internet aktif.';
+    }
+  }
+}
+
+// =====================================================
+// SWITCH MODE 3 TAB
+// =====================================================
 function switchMode(mode) {
-
   currentViewMode = mode;
 
-  updateButtonStyles(mode);
+  document.getElementById('btn-live').className =
+    mode === 'live' ? 'filter-button active' : 'filter-button';
+  document.getElementById('btn-daily7').className =
+    mode === 'daily7' ? 'filter-button active' : 'filter-button';
+  document.getElementById('btn-hourly').className =
+    mode === 'hourlyDay' ? 'filter-button active' : 'filter-button';
 
   if (mode === 'live') {
-    updateChartLive();
-  } else {
-    loadHistoryData();
-  }
-}
-
-// =====================================================
-// UPDATE GRAFIK LIVE
-// =====================================================
-
-function updateChartLive() {
-
-  chartAqi.updateSeries([
-    {name:'AQI Index',data:liveDataStore.aqi}
-  ]);
-
-  chartAqi.updateOptions({
-    xaxis:{categories:liveDataStore.timestamps}
-  });
-
-  chartTemp.updateSeries([
-    {name:'Suhu (°C)',data:liveDataStore.temp}
-  ]);
-
-  chartTemp.updateOptions({
-    xaxis:{categories:liveDataStore.timestamps}
-  });
-
-  chartHum.updateSeries([
-    {name:'Kelembapan (%)',data:liveDataStore.hum}
-  ]);
-
-  chartHum.updateOptions({
-    xaxis:{categories:liveDataStore.timestamps}
-  });
-
-  chartMq.updateSeries([
-    {name:'MQ-135 (ADC)',data:liveDataStore.mq135}
-  ]);
-
-  chartMq.updateOptions({
-    xaxis:{categories:liveDataStore.timestamps}
-  });
-
-  chartPm.updateSeries([
-    {name:'PM2.5 (µg/m³)',data:liveDataStore.pm25}
-  ]);
-
-  chartPm.updateOptions({
-    xaxis:{categories:liveDataStore.timestamps}
-  });
-}
-
-// =====================================================
-// DATA HISTORY THINGSPEAK
-// =====================================================
-
-function loadHistoryData(callback) {
-
-  fetch(thingspeakApiUrl)
-    .then(res => res.json())
-    .then(data => {
-
-      cachedFeeds = data.feeds;
-
-      if (callback) {
-        callback();
-      } else {
-
-        const times = cachedFeeds.map(item =>
-          new Date(item.created_at).toLocaleString('id-ID', {
-            month:'numeric',
-            day:'numeric',
-            hour:'2-digit',
-            minute:'2-digit'
-          })
-        );
-
-        const temps = cachedFeeds.map(item => parseFloat(item.field1));
-        const hums = cachedFeeds.map(item => parseFloat(item.field2));
-        const mqs = cachedFeeds.map(item => parseInt(item.field3));
-        const pms = cachedFeeds.map(item => parseFloat(item.field4));
-
-        const aqis = cachedFeeds.map(item =>
-          item.field5
-            ? parseInt(item.field5)
-            : calcAQI(parseFloat(item.field4))
-        );
-
-        chartAqi.updateSeries([
-          {name:'AQI Index',data:aqis}
-        ]);
-
-        chartAqi.updateOptions({
-          xaxis:{categories:times}
-        });
-
-        chartTemp.updateSeries([
-          {name:'Suhu (°C)',data:temps}
-        ]);
-
-        chartTemp.updateOptions({
-          xaxis:{categories:times}
-        });
-
-        chartHum.updateSeries([
-          {name:'Kelembapan (%)',data:hums}
-        ]);
-
-        chartHum.updateOptions({
-          xaxis:{categories:times}
-        });
-
-        chartMq.updateSeries([
-          {name:'MQ-135 (ADC)',data:mqs}
-        ]);
-
-        chartMq.updateOptions({
-          xaxis:{categories:times}
-        });
-
-        chartPm.updateSeries([
-          {name:'PM2.5 (µg/m³)',data:pms}
-        ]);
-
-        chartPm.updateOptions({
-          xaxis:{categories:times}
-        });
-      }
-    })
-    .catch(err => {
-      console.error("Gagal menarik data ThingSpeak:",err);
-    });
-}
-
-// =====================================================
-// FILTER HARI PER JAM
-// =====================================================
-
-function filterByDay(dayNum) {
-
-  currentViewMode = 'dayFilter';
-
-  updateButtonStyles('dayFilter');
-
-  const dayNames = [
-    "Minggu","Senin","Selasa","Rabu",
-    "Kamis","Jumat","Sabtu"
-  ];
-
-  document.getElementById('chart-sub-title').innerText =
-    `Rata-rata Kualitas Udara Hari ${dayNames[dayNum]} (Per-Jam)`;
-
-  const processFilter = () => {
-
-    const targetDayFeeds = cachedFeeds.filter(item =>
-      new Date(item.created_at).getDay() === parseInt(dayNum)
-    );
-
-    const hourlyBuckets = Array.from(
-      {length:24},
-      () => ({
-        temp:[],
-        hum:[],
-        mq135:[],
-        pm25:[],
-        aqi:[]
-      })
-    );
-
-    targetDayFeeds.forEach(item => {
-
-      const hour = new Date(item.created_at).getHours();
-
-      if (item.field1)
-        hourlyBuckets[hour].temp.push(parseFloat(item.field1));
-
-      if (item.field2)
-        hourlyBuckets[hour].hum.push(parseFloat(item.field2));
-
-      if (item.field3)
-        hourlyBuckets[hour].mq135.push(parseInt(item.field3));
-
-      if (item.field4)
-        hourlyBuckets[hour].pm25.push(parseFloat(item.field4));
-
-      if (item.field5)
-        hourlyBuckets[hour].aqi.push(parseInt(item.field5));
-      else if (item.field4)
-        hourlyBuckets[hour].aqi.push(calcAQI(parseFloat(item.field4)));
-    });
-
-    const hoursLabel = [];
-    const avgTemp = [];
-    const avgHum = [];
-    const avgMq = [];
-    const avgPm = [];
-    const avgAqi = [];
-
-    const calcAvg = arr =>
-      arr.length
-        ? (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1)
-        : null;
-
-    for (let h=0; h<24; h++) {
-
-      hoursLabel.push(`${String(h).padStart(2,'0')}:00`);
-
-      avgTemp.push(calcAvg(hourlyBuckets[h].temp));
-      avgHum.push(calcAvg(hourlyBuckets[h].hum));
-      avgMq.push(calcAvg(hourlyBuckets[h].mq135));
-      avgPm.push(calcAvg(hourlyBuckets[h].pm25));
-      avgAqi.push(calcAvg(hourlyBuckets[h].aqi));
-    }
-
-    chartAqi.updateSeries([
-      {name:'AQI Index',data:avgAqi}
-    ]);
-
-    chartAqi.updateOptions({
-      xaxis:{categories:hoursLabel}
-    });
-
-    chartTemp.updateSeries([
-      {name:'Suhu (°C)',data:avgTemp}
-    ]);
-
-    chartTemp.updateOptions({
-      xaxis:{categories:hoursLabel}
-    });
-
-    chartHum.updateSeries([
-      {name:'Kelembapan (%)',data:avgHum}
-    ]);
-
-    chartHum.updateOptions({
-      xaxis:{categories:hoursLabel}
-    });
-
-    chartMq.updateSeries([
-      {name:'MQ-135 (ADC)',data:avgMq}
-    ]);
-
-    chartMq.updateOptions({
-      xaxis:{categories:hoursLabel}
-    });
-
-    chartPm.updateSeries([
-      {name:'PM2.5 (µg/m³)',data:avgPm}
-    ]);
-
-    chartPm.updateOptions({
-      xaxis:{categories:hoursLabel}
-    });
-  };
-
-  if (cachedFeeds.length === 0) {
-    loadHistoryData(processFilter);
-  } else {
-    processFilter();
+    renderLiveCharts();
+  } else if (mode === 'daily7') {
+    renderDaily7();
+  } else if (mode === 'hourlyDay') {
+    populateDaySelect();
+    renderHourlyDay(document.getElementById('day-selector').value);
   }
 }
 
 // =====================================================
 // MQTT CLIENT
 // =====================================================
-
-const clientId =
-  'web_sdn65_' + Math.random().toString(16).substr(2,8);
+const clientId = 'web_sdn65_' + Math.random().toString(16).substr(2, 8);
 
 const client = mqtt.connect(brokerHost, {
   clientId,
   username,
   password,
-  clean:true,
-  reconnectPeriod:3000
+  clean: true,
+  reconnectPeriod: 3000
 });
 
 const statusBadge = document.getElementById('status-badge');
-const wifiWarningBanner =
-  document.getElementById('wifi-warning-banner');
+const wifiWarningBanner = document.getElementById('wifi-warning-banner');
 
-// MQTT CONNECT
 client.on('connect', () => {
-
-  statusBadge.innerText = "● Sensor Online";
-
+  statusBadge.innerText = '● Sensor Online';
   statusBadge.style.background = 'rgba(18,166,160,.25)';
   statusBadge.style.color = 'white';
-
   wifiWarningBanner.classList.add('hidden');
-
   client.subscribe(topicName);
 });
 
-// MQTT OFFLINE
 client.on('offline', () => {
-
-  statusBadge.innerText = "● Sensor Disconnected";
-
+  statusBadge.innerText = '● Sensor Disconnected';
   statusBadge.style.background = 'rgba(255,255,255,.15)';
   statusBadge.style.color = 'white';
-
   wifiWarningBanner.classList.remove('hidden');
 });
 
-// MQTT ERROR
 client.on('error', () => {
   wifiWarningBanner.classList.remove('hidden');
 });
 
-// =====================================================
-// MQTT MESSAGE
-// =====================================================
-
-client.on('message', (topic,message) => {
-
+client.on('message', (topic, message) => {
   try {
-
     const data = JSON.parse(message.toString());
+    const tempVal = Number(data.temp);
+    const humVal = Number(data.hum);
+    const mqVal = Number(data.mq135);
+    const pmVal = Number(data.pm25);
 
-    const timeNow = new Date().toLocaleTimeString('id-ID', {
-      hour:'2-digit',
-      minute:'2-digit'
-    });
+    if ([tempVal, humVal, mqVal, pmVal].some(Number.isNaN)) return;
 
     const calculatedAqi =
-      data.aqi !== undefined
-        ? data.aqi
-        : calcAQI(data.pm25);
+      data.aqi !== undefined && !Number.isNaN(Number(data.aqi))
+        ? Math.round(Number(data.aqi))
+        : calcAQI(pmVal);
+
+    const timeNow = new Date().toLocaleTimeString('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    // Simpan nilai terbaru untuk tampilan modal Info
+    latestValues.temp = tempVal;
+    latestValues.hum = humVal;
+    latestValues.mq135 = mqVal;
+    latestValues.pm25 = pmVal;
+    latestValues.aqi = calculatedAqi;
 
     // UPDATE PARAMETER SENSOR
-    document.getElementById('val-temp').innerText =
-      `${data.temp} °C`;
-
-    document.getElementById('val-hum').innerText =
-      `${data.hum} %`;
-
-    document.getElementById('val-mq').innerText =
-      `${data.mq135} ADC`;
-
-    document.getElementById('val-pm').innerText =
-      `${data.pm25} µg/m³`;
+    document.getElementById('val-temp').innerText = `${tempVal} °C`;
+    document.getElementById('val-hum').innerText = `${humVal} %`;
+    document.getElementById('val-mq').innerText = `${mqVal} ADC`;
+    document.getElementById('val-pm').innerText = `${pmVal} µg/m³`;
 
     // UPDATE STATUS
-    updateQualityIndicators(
-      data.mq135,
-      data.pm25,
-      calculatedAqi
-    );
+    updateQualityIndicators(mqVal, pmVal, calculatedAqi);
 
     // BATAS DATA LIVE
     if (liveDataStore.timestamps.length >= 20) {
-
       liveDataStore.timestamps.shift();
       liveDataStore.temp.shift();
       liveDataStore.hum.shift();
@@ -1340,23 +1460,18 @@ client.on('message', (topic,message) => {
       liveDataStore.aqi.shift();
     }
 
-    // SIMPAN DATA
     liveDataStore.timestamps.push(timeNow);
-    liveDataStore.temp.push(data.temp);
-    liveDataStore.hum.push(data.hum);
-    liveDataStore.mq135.push(data.mq135);
-    liveDataStore.pm25.push(data.pm25);
+    liveDataStore.temp.push(tempVal);
+    liveDataStore.hum.push(humVal);
+    liveDataStore.mq135.push(mqVal);
+    liveDataStore.pm25.push(pmVal);
     liveDataStore.aqi.push(calculatedAqi);
 
-    // UPDATE GRAFIK LIVE
     if (currentViewMode === 'live') {
-      updateChartLive();
+      setAllCharts(liveDataStore.timestamps, liveDataStore);
     }
-
   } catch (err) {
-
-    console.error("MQTT JSON Error:",err);
-
+    console.error('MQTT JSON Error:', err);
   }
 });
 
@@ -1375,7 +1490,6 @@ if ('serviceWorker' in navigator) {
 let deferredPrompt = null;
 const installBtn = document.getElementById('btn-install-app');
 
-// Cek apakah sedang dibuka dari aplikasi (standalone) atau sudah pernah di-install
 function isAppInstalled() {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
@@ -1384,7 +1498,6 @@ function isAppInstalled() {
   );
 }
 
-// Ubah tampilan tombol jika sudah di-download
 function setInstalledState() {
   installBtn.innerText = 'Aplikasi sudah di download';
   installBtn.disabled = true;
@@ -1394,7 +1507,6 @@ function setInstalledState() {
   installBtn.style.cursor = 'default';
 }
 
-// Cek saat halaman pertama kali dibuka
 if (isAppInstalled()) {
   setInstalledState();
 }
@@ -1402,7 +1514,6 @@ if (isAppInstalled()) {
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  // Jika prompt muncul, berarti aplikasi belum terpasang di perangkat
   localStorage.removeItem('pwa_installed');
 });
 
@@ -1433,7 +1544,6 @@ window.addEventListener('appinstalled', () => {
   setInstalledState();
   deferredPrompt = null;
 });
-
 </script>
 </body>
 </html>
